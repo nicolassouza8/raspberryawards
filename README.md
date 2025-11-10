@@ -55,7 +55,7 @@ A API oferece um endpoint que retorna:
 ### 1. Clone o repositório (ou extraia os arquivos)
 
 ```bash
-cd outsera
+cd raspberryawards
 ```
 
 ### 2. Compile o projeto
