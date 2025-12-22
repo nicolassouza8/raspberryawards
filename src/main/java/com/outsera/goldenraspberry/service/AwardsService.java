@@ -24,53 +24,47 @@ public class AwardsService {
         Map<String, List<Integer>> producerYears = new HashMap<>();
 
         for (Movie movie : winners) {
-            List<String> producers = parseProducers(movie.getProducers());
-            for (String producer : producers) {
+            for (String producer : parseProducers(movie.getProducers())) {
                 producerYears.computeIfAbsent(producer, k -> new ArrayList<>()).add(movie.getYear());
             }
         }
 
-        List<ProducerIntervalDTO> intervals = new ArrayList<>();
+        List<ProducerIntervalDTO> minIntervals = new ArrayList<>();
+        List<ProducerIntervalDTO> maxIntervals = new ArrayList<>();
+        int minInterval = Integer.MAX_VALUE;
+        int maxInterval = Integer.MIN_VALUE;
 
         for (Map.Entry<String, List<Integer>> entry : producerYears.entrySet()) {
-            String producer = entry.getKey();
             List<Integer> years = entry.getValue();
-            Collections.sort(years);
+            if (years.size() < 2) continue;
 
-            if (years.size() < 2) {
-                continue;
-            }
+            Collections.sort(years);
+            String producer = entry.getKey();
 
             for (int i = 0; i < years.size() - 1; i++) {
                 int previousWin = years.get(i);
                 int followingWin = years.get(i + 1);
                 int interval = followingWin - previousWin;
 
-                intervals.add(new ProducerIntervalDTO(producer, interval, previousWin, followingWin));
+                ProducerIntervalDTO dto = new ProducerIntervalDTO(producer, interval, previousWin, followingWin);
+
+                if (interval < minInterval) {
+                    minInterval = interval;
+                    minIntervals.clear();
+                    minIntervals.add(dto);
+                } else if (interval == minInterval) {
+                    minIntervals.add(dto);
+                }
+
+                if (interval > maxInterval) {
+                    maxInterval = interval;
+                    maxIntervals.clear();
+                    maxIntervals.add(dto);
+                } else if (interval == maxInterval) {
+                    maxIntervals.add(dto);
+                }
             }
         }
-
-        if (intervals.isEmpty()) {
-            return new AwardsIntervalResponse(new ArrayList<>(), new ArrayList<>());
-        }
-
-        int minInterval = intervals.stream()
-                .mapToInt(ProducerIntervalDTO::getInterval)
-                .min()
-                .orElse(0);
-
-        int maxInterval = intervals.stream()
-                .mapToInt(ProducerIntervalDTO::getInterval)
-                .max()
-                .orElse(0);
-
-        List<ProducerIntervalDTO> minIntervals = intervals.stream()
-                .filter(i -> i.getInterval() == minInterval)
-                .collect(Collectors.toList());
-
-        List<ProducerIntervalDTO> maxIntervals = intervals.stream()
-                .filter(i -> i.getInterval() == maxInterval)
-                .collect(Collectors.toList());
 
         return new AwardsIntervalResponse(minIntervals, maxIntervals);
     }

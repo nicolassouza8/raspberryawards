@@ -32,18 +32,20 @@ class AwardsIntegrationTest {
         assertNotNull(result.getMin());
         assertNotNull(result.getMax());
 
-        assertFalse(result.getMin().isEmpty(), "Min intervals should not be empty");
-        assertFalse(result.getMax().isEmpty(), "Max intervals should not be empty");
+        assertEquals(1, result.getMin().size(), "Should have exactly 1 producer with minimum interval");
+        assertEquals(1, result.getMax().size(), "Should have exactly 1 producer with maximum interval");
 
         ProducerIntervalDTO minInterval = result.getMin().get(0);
         assertEquals(1, minInterval.getInterval(), "Minimum interval should be 1");
-        assertTrue(minInterval.getProducer().equals("Producer A") ||
-                   minInterval.getProducer().equals("Producer D"),
-                   "Min interval producer should be Producer A or Producer D");
+        assertEquals("Joel Silver", minInterval.getProducer(), "Min interval producer should be Joel Silver");
+        assertEquals(1990, minInterval.getPreviousWin(), "Min interval previous win should be 1990");
+        assertEquals(1991, minInterval.getFollowingWin(), "Min interval following win should be 1991");
 
         ProducerIntervalDTO maxInterval = result.getMax().get(0);
-        assertEquals(10, maxInterval.getInterval(), "Maximum interval should be 10");
-        assertEquals("Producer C", maxInterval.getProducer(), "Max interval producer should be Producer C");
+        assertEquals(13, maxInterval.getInterval(), "Maximum interval should be 13");
+        assertEquals("Matthew Vaughn", maxInterval.getProducer(), "Max interval producer should be Matthew Vaughn");
+        assertEquals(2002, maxInterval.getPreviousWin(), "Max interval previous win should be 2002");
+        assertEquals(2015, maxInterval.getFollowingWin(), "Max interval following win should be 2015");
     }
 
     @Test
